@@ -26,7 +26,9 @@ RUN git fetch --all --tags --prune
 RUN git checkout tags/${TAG} -b ${TAG}
 COPY go-mod-overrides ./go-mod-overrides
 RUN go-mod-replacer -local ./go-mod-overrides
-RUN BUILDTAGS='seccomp selinux apparmor' GOEXPERIMENT='boringcrypto' make static
+# GOFIPS140 selects the CMVP-validated Go Cryptographic Module, enabling
+# FIPS 140-3 mode by default (replaces GOEXPERIMENT=boringcrypto).
+RUN BUILDTAGS='seccomp selinux apparmor' GOFIPS140='certified' make static
 RUN go-assert-static.sh runc
 RUN if [ "${TARGETARCH}" = "amd64" ]; then \
     	go-assert-boring.sh runc; \
